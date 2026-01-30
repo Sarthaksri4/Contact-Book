@@ -1,26 +1,31 @@
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import ContactList from './components/ContactList';
-import AddContact from './components/AddContact';
-import EditContact from './components/EditContact';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import Login from './components/Login';
 import Signup from './components/Signup';
-import ProtectedRoute from './utils/PrivateRoute';
-import './index.css';
+import TaskDashboard from './components/TaskDashboard';
+import PrivateRoute from './utils/PrivateRoute';
+import './App.css';
 
 function App() {
   return (
-  
+    <Router>
+      <Toaster position="top-right" />
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Signup />} />
+        <Route path="/register" element={<Signup />} />
+        <Route path="/" element={<Navigate to="/dashboard" />} />
         
-        <Route path="/" element={<ProtectedRoute><ContactList /></ProtectedRoute>} />
-        <Route path="/contacts" element={<ProtectedRoute><ContactList /></ProtectedRoute>} />
-        <Route path="/add" element={<ProtectedRoute><AddContact /></ProtectedRoute>} />
-        <Route path="/edit/:id" element={<ProtectedRoute><EditContact /></ProtectedRoute>} />
+        <Route 
+          path="/dashboard" 
+          element={
+            <PrivateRoute>
+              <TaskDashboard />
+            </PrivateRoute>
+          } 
+        />
       </Routes>
-  
+    </Router>
   );
 }
 

@@ -1,99 +1,121 @@
-import React, { useState } from "react";
-import axios from "../utils/axiosConfig";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { authAPI } from '../utils/api';
 
 const Signup = () => {
-  const [formData, setFormData] = useState({ email: "", password: "" });
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleInputChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSendOtp = async () => {
-    try {
-      await axios.post("https://contact-dtdz.onrender.com/api/auth/sendotp", {
-        email: formData.email,
-      });
-      setOtpSent(true);
-      alert("OTP sent to your email.");
-    } catch (error) {
-      alert("Failed to send OTP. Please try again.");
+  const validateForm = () => {
+    if (!email || !password || !confirmPassword) {
+      toast.error('Please fill in all fields');
+      return false;
     }
+    if (password.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return false;
+    }
+    if (password !== confirmPassword) {
+      toast.error('Passwords do not match');
+      return false;
+    }
+    return true;
   };
 
-  const handleSignup = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      await axios.post("https://contact-dtdz.onrender.com/api/auth/signup", {
-        ...formData,
-        otp,
-      });
-      alert("Signup successful. Please log in.");
-      navigate("/login");
+      await authAPI.register(email, password);
+      toast.success('Account created! Redirecting to login...');
+      setTimeout(() => {
+        navigate('/login');
+      }, 1500);
     } catch (error) {
-      alert("Signup failed. Ensure OTP is correct.");
+      const message = error.response?.data?.message || 'Registration failed. Please try again.';
+      toast.error(message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen" style={{ backgroundColor: "#00275a" }}>
-      <div className="absolute top-16 text-center text-white">
-        <h1 className="text-3xl font-bold mb-2">Contact Book Management System</h1>
-        <p className="text-sm font-light">Organize your contacts with ease</p>
-      </div>
-      <div className="p-6 rounded shadow-md w-96" style={{ backgroundColor: "#31527c" }}>
-        <h2 className="text-xl font-bold mb-4 text-center text-white">Signup</h2>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleInputChange}
-          className="w-full p-2 mb-3 border rounded"
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleInputChange}
-          className="w-full p-2 mb-3 border rounded"
-        />
-        {otpSent ? (
-          <>
-            <input
-              type="text"
-              placeholder="Enter OTP"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="w-full p-2 mb-3 border rounded"
-            />
-            <button
-              onClick={handleSignup}
-              className="w-full p-2 rounded text-white"
-              style={{ backgroundColor: "#00275a" }}
-            >
-              Verify OTP & Signup
-            </button>
-          </>
-        ) : (
-          <button
-            onClick={handleSendOtp}
-            className="w-full p-2 rounded text-white"
-            style={{ backgroundColor: "#00275a" }}
-          >
-            Send OTP
-          </button>
-        )}
+    <div className="min-h-screen bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg shadow-xl p-8 w-full max-w-md">
+        <h1 className="text-3xl font-bold text-center text-gray-800 mb-2">Task Manager</h1>
+        <p className="text-center text-gray-600 mb-8">Create your account to get started</p>
 
-        <div className="mt-4 text-center text-white">
-          <span>Already have an account? </span>
-          <button onClick={() => navigate("/login")} className="text-blue-300">
-            Login here
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              Email Address
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password (min 6 characters)"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+              Confirm Password
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Confirm your password"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+          >
+            {loading ? 'Creating account...' : 'Register'}
           </button>
-        </div>
+        </form>
+
+        <p className="text-center text-gray-600 mt-8">
+          Already have an account?{' '}
+          <Link to="/login" className="text-blue-600 hover:text-blue-700 font-semibold">
+            Login here
+          </Link>
+        </p>
       </div>
     </div>
   );
